@@ -1,0 +1,811 @@
+[
+    {
+        "id": "a181a2ab9678a0d7",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "098fcdb4ca4c90ee",
+        "type": "mqtt in",
+        "z": "a181a2ab9678a0d7",
+        "name": "weight",
+        "topic": "smartshelf/shelf1/weight",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "24a8aae09d2b05d4",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 90,
+        "y": 260,
+        "wires": [
+            [
+                "ae5ab4826a36020b",
+                "2637037c84931127",
+                "bbe3961575f9529e",
+                "53351e30038adfb8"
+            ]
+        ]
+    },
+    {
+        "id": "ae5ab4826a36020b",
+        "type": "debug",
+        "z": "a181a2ab9678a0d7",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 340,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "2637037c84931127",
+        "type": "ui-gauge",
+        "z": "a181a2ab9678a0d7",
+        "name": "WEIGHT",
+        "group": "9ab76c51cc5496e0",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 5,
+        "height": 9,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "kg",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#e6c1ad",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "4",
+                "color": "#ee895d",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "7",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "5000",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 320,
+        "y": 120,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fed0747b64e4e89c",
+        "type": "ui-text",
+        "z": "a181a2ab9678a0d7",
+        "group": "a2e2a82e0ae827fd",
+        "order": 1,
+        "width": 2,
+        "height": 2,
+        "name": "STOCK STATUS",
+        "label": "Status:",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": true,
+        "font": "Verdana,Verdana,Geneva,sans-serif",
+        "fontSize": "24",
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 530,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "9c8a27888abc76c2",
+        "type": "function",
+        "z": "a181a2ab9678a0d7",
+        "name": "notify function",
+        "func": "let status = String(msg.payload).trim().toUpperCase();\n\nif (status === \"LOW\") {\n    msg.payload = \"⚠️ LOW STOCK - Supplier replenishment required!\";\n    return msg;\n}\n\nif (status === \"EMPTY\") {\n    msg.payload = \"🚨 EMPTY STOCK - URGENT RESTOCK REQUIRED!\";\n    return msg;\n}\n\n// Ignore unknown messages\nreturn null;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 340,
+        "wires": [
+            [
+                "4f739f2ad811ef6f",
+                "f317e7b96bdebda7"
+            ]
+        ]
+    },
+    {
+        "id": "4f739f2ad811ef6f",
+        "type": "ui-notification",
+        "z": "a181a2ab9678a0d7",
+        "ui": "c5a853d06503c264",
+        "position": "center center",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "10",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Close",
+        "allowConfirm": false,
+        "confirmText": "Confirm",
+        "raw": false,
+        "className": "",
+        "name": "notify",
+        "x": 690,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "bbe3961575f9529e",
+        "type": "function",
+        "z": "a181a2ab9678a0d7",
+        "name": "function notify",
+        "func": "let weight = Number(msg.payload);\n\nif (weight <= 0.1) {\n    msg.payload = \"EMPTY\";\n}\nelse if (weight <= 0.35) {\n    msg.payload = \"LOW\";\n}\nelse if (weight <= 4) {\n    msg.payload = \"NORMAL\";\n}\nelse {\n    msg.payload = \"FULL\";\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 260,
+        "y": 340,
+        "wires": [
+            [
+                "9c8a27888abc76c2",
+                "fed0747b64e4e89c",
+                "9e575f604476bd11",
+                "0e65cb832401d104"
+            ]
+        ]
+    },
+    {
+        "id": "f317e7b96bdebda7",
+        "type": "debug",
+        "z": "a181a2ab9678a0d7",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "9e575f604476bd11",
+        "type": "function",
+        "z": "a181a2ab9678a0d7",
+        "name": "supplier action",
+        "func": "let status = String(msg.payload).toUpperCase();\n\nif (status === \"FULL\") {\n    msg.payload = {\n        title: \"SUPPLIER ACTION\",\n        action: \"🟢 NO ACTION REQUIRED\",\n        status: \"FULL\"\n    };\n}\nelse if (status === \"LOW\") {\n    msg.payload = {\n        title: \"SUPPLIER ACTION\",\n        action: \"🟠 REPLENISH STOCK\",\n        status: \"LOW\"\n    };\n}\nelse if (status === \"EMPTY\") {\n    msg.payload = {\n        title: \"SUPPLIER ACTION\",\n        action: \"🔴 URGENT RESTOCK\",\n        status: \"EMPTY\"\n    };\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 540,
+        "y": 420,
+        "wires": [
+            [
+                "829b171bfa7c2a1d"
+            ]
+        ]
+    },
+    {
+        "id": "829b171bfa7c2a1d",
+        "type": "ui-template",
+        "z": "a181a2ab9678a0d7",
+        "group": "d3b4f3866ebcb263",
+        "page": "",
+        "ui": "",
+        "name": "",
+        "order": 1,
+        "width": "4",
+        "height": "2",
+        "head": "",
+        "format": "<div style=\"text-align:center; padding:20px;\">\n    \n    <h1>{{msg.payload.action}}</h1>\n</div>",
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 780,
+        "y": 440,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "0e65cb832401d104",
+        "type": "function",
+        "z": "a181a2ab9678a0d7",
+        "name": "msg history",
+        "func": "let status = String(msg.payload).toUpperCase();\n\nlet previousStatus = flow.get(\"previousShelfStatus\");\n\nif (status === previousStatus) {\n    return null;\n}\n\nflow.set(\"previousShelfStatus\", status);\n\nlet history = flow.get(\"supplierNotifications\") || [];\n\nlet now = new Date();\n\nlet time = now.toLocaleTimeString([], {\n    hour: \"2-digit\",\n    minute: \"2-digit\"\n});\n\nlet notification = {\n    time: time,\n    status: status\n};\n\nif (status === \"EMPTY\") {\n    notification.icon = \"🚨\";\n    notification.message = \"Shelf 1 EMPTY\";\n    notification.description = \"Immediate restocking required\";\n}\nelse if (status === \"LOW\") {\n    notification.icon = \"⚠\";\n    notification.message = \"Shelf 1 LOW\";\n    notification.description = \"Supplier notification generated\";\n}\nelse if (status === \"FULL\") {\n    notification.icon = \"✓\";\n    notification.message = \"Shelf 1 FULL\";\n    notification.description = \"Stock level normal\";\n}\nelse {\n    return null;\n}\n\nhistory.unshift(notification);\n\nif (history.length > 10) {\n    history = history.slice(0, 10);\n}\n\nflow.set(\"supplierNotifications\", history);\n\nmsg.payload = history;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 470,
+        "y": 500,
+        "wires": [
+            [
+                "4f25d1477f1cc13b"
+            ]
+        ]
+    },
+    {
+        "id": "4f25d1477f1cc13b",
+        "type": "ui-template",
+        "z": "a181a2ab9678a0d7",
+        "group": "0901d38734445000",
+        "page": "",
+        "ui": "",
+        "name": "",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<div style=\"\n    width:100%;\n    border-radius:15px;\n    overflow:hidden;\n    background:white;\n    box-shadow:0 4px 12px rgba(0,0,0,0.12);\n\">\n\n    <div style=\"\n        padding:18px;\n        font-size:22px;\n        font-weight:bold;\n        border-bottom:1px solid #ddd;\n    \">\n    </div>\n\n    <div v-if=\"msg.payload && msg.payload.length\">\n\n        <div v-for=\"item in msg.payload\" :key=\"item.time + item.status\"\n             style=\"\n                padding:15px 18px;\n                border-bottom:1px solid #eee;\n             \">\n\n            <div style=\"\n                font-size:17px;\n                font-weight:bold;\n            \">\n                {{item.icon}} {{item.time}} &nbsp; {{item.message}}\n            </div>\n\n            <div style=\"\n                margin-left:28px;\n                margin-top:5px;\n                color:#666;\n                font-size:14px;\n            \">\n                {{item.description}}\n            </div>\n\n        </div>\n\n    </div>\n\n    <div v-else style=\"\n        padding:25px;\n        text-align:center;\n        color:#777;\n    \">\n        No supplier notifications\n    </div>\n\n</div>",
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 680,
+        "y": 500,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "53351e30038adfb8",
+        "type": "ui-chart",
+        "z": "a181a2ab9678a0d7",
+        "group": "1824948d0885023a",
+        "name": "STOCK LEVEL",
+        "label": "Stock Level:",
+        "order": 1,
+        "chartType": "line",
+        "category": "topic",
+        "categoryType": "msg",
+        "xAxisLabel": "Time",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "Weight",
+        "yAxisProperty": "payload",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "2",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": "20",
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": false,
+        "gridColor": [
+            "#659fc3"
+        ],
+        "gridColorDefault": false,
+        "width": 7,
+        "height": 9,
+        "className": "",
+        "interpolation": "linear",
+        "x": 640,
+        "y": 60,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3ff0004e94b1f767",
+        "type": "mqtt in",
+        "z": "a181a2ab9678a0d7",
+        "name": "expiry",
+        "topic": "smartshelf/shelf1/expiry_alert",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "24a8aae09d2b05d4",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 600,
+        "wires": [
+            [
+                "abbbe90b218031f6",
+                "d4089048ca8a29b2"
+            ]
+        ]
+    },
+    {
+        "id": "66b5086e51e36ffa",
+        "type": "debug",
+        "z": "a181a2ab9678a0d7",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "abbbe90b218031f6",
+        "type": "function",
+        "z": "a181a2ab9678a0d7",
+        "name": "expiry",
+        "func": "if (msg.payload === true) {\n    msg.payload = \"⚠️ The product in Shelf 1 is expiring in 24 hours\";\n    return msg;\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 600,
+        "wires": [
+            [
+                "0a5331b7169e7824",
+                "66b5086e51e36ffa"
+            ]
+        ]
+    },
+    {
+        "id": "0a5331b7169e7824",
+        "type": "ui-notification",
+        "z": "a181a2ab9678a0d7",
+        "ui": "c5a853d06503c264",
+        "position": "bottom right",
+        "colorDefault": true,
+        "color": "#000000",
+        "displayTime": "10",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Close",
+        "allowConfirm": false,
+        "confirmText": "Confirm",
+        "raw": false,
+        "className": "",
+        "name": "notify",
+        "x": 650,
+        "y": 660,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d4089048ca8a29b2",
+        "type": "function",
+        "z": "a181a2ab9678a0d7",
+        "name": "expiry date",
+        "func": "if (msg.payload === true || msg.payload === \"true\") {\n    msg.payload = true;\n    msg.timestamp = new Date().toLocaleTimeString();\n    return msg;\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 720,
+        "wires": [
+            [
+                "2bc40092f9c58a45"
+            ]
+        ]
+    },
+    {
+        "id": "2bc40092f9c58a45",
+        "type": "ui-template",
+        "z": "a181a2ab9678a0d7",
+        "group": "0901d38734445000",
+        "page": "",
+        "ui": "",
+        "name": "expiry",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<div id=\"expiryAlert\" class=\"expiry-alert\" ng-if=\"msg.payload\">\n    <div class=\"alert-icon\">⚠️</div>\n\n    <div class=\"alert-content\">\n        <div class=\"alert-title\">EXPIRY ALERT</div>\n        <div class=\"alert-message\">\n            The product in <b>Shelf 1</b> is expiring in <b>24 hours</b>.\n        </div>\n        <div class=\"alert-time\">\n            Alert received: {{msg.timestamp || 'Just now'}}\n        </div>\n    </div>\n</div>\n\n<style>\n    .expiry-alert {\n        display: flex;\n        align-items: center;\n        padding: 18px;\n        margin: 10px;\n        border-radius: 12px;\n        background: #fff3cd;\n        border: 2px solid #ffc107;\n        box-shadow: 0 4px 12px rgba(0,0,0,0.15);\n        animation: blink 1.5s infinite;\n        font-family: Arial, sans-serif;\n    }\n\n    .alert-icon {\n        font-size: 38px;\n        margin-right: 15px;\n    }\n\n    .alert-title {\n        font-size: 20px;\n        font-weight: bold;\n        color: #b45309;\n        margin-bottom: 5px;\n    }\n\n    .alert-message {\n        font-size: 16px;\n        color: #333;\n    }\n\n    .alert-time {\n        font-size: 12px;\n        color: #777;\n        margin-top: 6px;\n    }\n\n    @keyframes blink {\n        0%, 100% {\n            opacity: 1;\n        }\n        50% {\n            opacity: 0.75;\n        }\n    }\n</style>",
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 590,
+        "y": 740,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fc8e0a420f88fbdd",
+        "type": "mqtt in",
+        "z": "a181a2ab9678a0d7",
+        "name": "",
+        "topic": "smartshelf/shelf1/days_remaining",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "24a8aae09d2b05d4",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 210,
+        "y": 820,
+        "wires": [
+            [
+                "e7e22ae50e1d98df"
+            ]
+        ]
+    },
+    {
+        "id": "12356688ca450055",
+        "type": "debug",
+        "z": "a181a2ab9678a0d7",
+        "name": "debug 4",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 880,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "e7e22ae50e1d98df",
+        "type": "function",
+        "z": "a181a2ab9678a0d7",
+        "name": "days ",
+        "func": "let days = parseFloat(msg.payload);\n\nif (!isNaN(days)) {\n    msg.payload = Math.floor(days);\n    return msg;\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 820,
+        "wires": [
+            [
+                "12356688ca450055",
+                "8a6a51ac1732e445"
+            ]
+        ]
+    },
+    {
+        "id": "8a6a51ac1732e445",
+        "type": "ui-text",
+        "z": "a181a2ab9678a0d7",
+        "group": "a2e2a82e0ae827fd",
+        "order": 3,
+        "width": 3,
+        "height": 2,
+        "name": "",
+        "label": " ⏳Expiring in :  ",
+        "format": "{{msg.payload}}",
+        "layout": "row-left",
+        "style": true,
+        "font": "",
+        "fontSize": "24",
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 580,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "24a8aae09d2b05d4",
+        "type": "mqtt-broker",
+        "name": "myemqx_broker",
+        "broker": "broker.emqx.io",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "9ab76c51cc5496e0",
+        "type": "ui-group",
+        "name": "SHELF-1 WEIGHT ",
+        "page": "78bd354587de91ce",
+        "width": 5,
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "a2e2a82e0ae827fd",
+        "type": "ui-group",
+        "name": "STOCK ANALYSIS",
+        "page": "78bd354587de91ce",
+        "width": 7,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "c5a853d06503c264",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "d3b4f3866ebcb263",
+        "type": "ui-group",
+        "name": "SUPPLIER ACTION",
+        "page": "78bd354587de91ce",
+        "width": 5,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "0901d38734445000",
+        "type": "ui-group",
+        "name": "NOTIFICATION",
+        "page": "df41605cd3414e19",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "1824948d0885023a",
+        "type": "ui-group",
+        "name": "STOCK",
+        "page": "78bd354587de91ce",
+        "width": 7,
+        "height": 1,
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "78bd354587de91ce",
+        "type": "ui-page",
+        "name": "SUPPLIER",
+        "ui": "c5a853d06503c264",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "4f8fea7f95314642",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "df41605cd3414e19",
+        "type": "ui-page",
+        "name": "History",
+        "ui": "c5a853d06503c264",
+        "path": "/page2",
+        "icon": "",
+        "layout": "grid",
+        "theme": "f7f610b56795afd1",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 2,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "4f8fea7f95314642",
+        "type": "ui-theme",
+        "name": "Theme Name",
+        "colors": {
+            "surface": "#d3d3ee",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#c3ecf4",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "f7f610b56795afd1",
+        "type": "ui-theme",
+        "name": "DARK",
+        "colors": {
+            "surface": "#c3c3ea",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "d8f667abf032d34e",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.31.0"
+        }
+    }
+]

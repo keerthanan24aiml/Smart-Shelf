@@ -1,0 +1,19 @@
+[
+    {
+        "id": "4a8af20f57bf838e",
+        "type": "file",
+        "z": "a74d196f21238b9c",
+        "name": "Append Smart Shelf CSV",
+        "filename": "/data/smartshelf_shelf1.csv",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "none",
+        "x": 1030,
+        "y": 1240,
+        "wires": [
+            []
+        ]
+    }
+]
