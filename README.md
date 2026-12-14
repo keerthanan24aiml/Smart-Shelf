@@ -13,7 +13,6 @@ SmartShelf is an IoT-enabled retail inventory and shelf-monitoring system built 
 - [Automated Decision & Safety Matrix](#automated-decision--safety-matrix)
 - [MQTT Topics & Payload Specification](#mqtt-topics--payload-specification)
 - [Tech Stack & Hardware](#tech-stack--hardware)
-- [Repository Structure](#repository-structure)
 - [Getting Started](#getting-started)
 - [Future Scope](#future-scope)
 
@@ -88,21 +87,6 @@ Traditional retail inventory management relies heavily on manual shelf checks, p
 
 ---
 
-## Repository Structure
-
-```text
-Smart-Shelf/
-├── README.md                 # Project overview, architecture, and setup guide
-├── flows/
-│   └── supplier_monitor.json # Node-RED flow for the Supplier Dashboard & alerts
-├── firmware/                 # ESP32 microcontroller source code (sensors & MQTT client)
-├── docs/
-│   ├── POSTER.png            # Project architecture & workflow poster
-│   └── presentation.pdf      # Project slide deck
-└── media/                    # Demo videos & hardware setup photos (or linked via Releases)
-```
-
----
 
 ## Getting Started
 
